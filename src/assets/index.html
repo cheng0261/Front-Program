@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>线索列表</title>
+  <style>
+    :root {
+      --primary: #0b57d0;
+      --text: #0f172a;
+      --text-secondary: #64748b;
+      --warning: #f59e0b;
+      --border: #e2e8f0;
+      --bg: #f8fafc;
+      --radius: 6px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 24px auto;
+      padding: 0 16px 40px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0 0 16px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .count {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filters select,
+    .filters input {
+      padding: 6px 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      min-width: 120px;
+      outline: none;
+      background: #fff;
+    }
+
+    .filters input {
+      min-width: 200px;
+    }
+
+    .filters select:focus,
+    .filters input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(11, 87, 208, 0.15);
+    }
+
+    .btn {
+      padding: 6px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text);
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-warning {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: #fff;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-primary:hover {
+      background: #0a4ab3;
+    }
+
+    .btn-warning:hover {
+      background: #d97706;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover {
+      background: #e2e8f0;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 12px 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .list-header {
+      display: grid;
+      grid-template-columns: 220px 120px 120px 120px 120px 120px;
+      gap: 8px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .list {
+      margin-top: 4px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 220px 120px 120px 120px 120px 120px;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+    }
+
+    .row:last-child {
+      border-bottom: none;
+    }
+
+    .lead-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .lead-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .lead-name {
+      font-weight: 600;
+    }
+
+    .lead-company {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .lead-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: var(--text-secondary);
+      width: fit-content;
+    }
+
+    .tag-status-new {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: #e0edff;
+    }
+
+    .tag-status-follow {
+      border-color: #22c55e;
+      color: #15803d;
+      background: #dcfce7;
+    }
+
+    .tag-status-done {
+      border-color: #0ea5e9;
+      color: #0369a1;
+      background: #e0f2fe;
+    }
+
+    .tag-status-closed {
+      border-color: #94a3b8;
+      color: #475569;
+      background: #e2e8f0;
+    }
+
+    .note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 200px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .empty {
+      padding: 24px 0;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Modal */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .modal-mask.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      width: 420px;
+      max-width: calc(100% - 32px);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+      animation: fadeInUp 0.18s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 18px;
+      line-height: 1;
+      color: var(--text-secondary);
+    }
+
+    .modal-close:hover {
+      color: var(--text);
+    }
+
+    .modal-body {
+      padding: 14px 16px 4px;
+      font-size: 13px;
+    }
+
+    .modal-footer {
+      padding: 10px 16px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .detail-row {
+      display: flex;
+      margin-bottom: 6px;
+    }
+
+    .detail-label {
+      width: 70px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .detail-value {
+      flex: 1;
+    }
+
+    .textarea {
+      width: 100%;
+      min-height: 80px;
+      resize: vertical;
+      padding: 6px 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(11, 87, 208, 0.15);
+    }
+
+    .confirm-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .confirm-strong {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .list-header {
+        display: none;
+      }
+      .row {
+        grid-template-columns: 1fr;
+        align-items: flex-start;
+      }
+      .lead-meta {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px 10px;
+      }
+      .note {
+        max-width: 100%;
+      }
+      .actions {
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1>线索列表</h1>
+
+    <div class="toolbar">
+      <div class="count" id="countText">共 0 条</div>
+      <div class="filters">
+        <select id="statusFilter">
+          <option value="全部">状态：全部</option>
+          <option value="新线索">新线索</option>
+          <option value="跟进中">跟进中</option>
+          <option value="已成交">已成交</option>
+          <option value="已关闭">已关闭</option>
+        </select>
+
+        <select id="channelFilter">
+          <option value="全部">渠道：全部</option>
+          <option value="小红书">小红书</option>
+          <option value="抖音">抖音</option>
+          <option value="官网">官网</option>
+          <option value="转介绍">转介绍</option>
+        </select>
+
+        <select id="ownerFilter">
+          <option value="全部">负责人：全部</option>
+          <option value="张三">张三</option>
+          <option value="李四">李四</option>
+          <option value="王五">王五</option>
+        </select>
+
+        <input
+          id="keywordInput"
+          type="text"
+          placeholder="搜索姓名 / 公司 / 手机"
+        />
+
+        <button class="btn" id="searchBtn">搜索</button>
+        <button class="btn" id="resetBtn">重置</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="list-header">
+        <div>线索</div>
+        <div>状态 / 渠道</div>
+        <div>负责人</div>
+        <div>手机</div>
+        <div>更新时间</div>
+        <div style="text-align:right;">操作</div>
+      </div>
+      <div class="list" id="listContainer"></div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-mask" id="modalMask">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">标题</div>
+        <button class="modal-close" id="modalCloseBtn">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <script>
+    // mock 数据
+    const mockLeads = [
+      {
+        id: 'L-1001',
+        name: '小李',
+        company: '星河科技',
+        phone: '13800001234',
+        status: '新线索',
+        channel: '小红书',
+        owner: '张三',
+        updatedAt: '2026-03-28 14:12',
+        note: '想要 5k 左右主机，偏游戏。',
+      },
+      {
+        id: 'L-1002',
+        name: '阿文',
+        company: '南山工作室',
+        phone: '13600004321',
+        status: '跟进中',
+        channel: '官网',
+        owner: '李四',
+        updatedAt: '2026-03-30 09:40',
+        note: '在对比 4060 vs 5060。',
+      },
+      {
+        id: 'L-1003',
+        name: '小周',
+        company: '云帆传媒',
+        phone: '13900007890',
+        status: '已成交',
+        channel: '转介绍',
+        owner: '张三',
+        updatedAt: '2026-03-26 19:05',
+        note: '已下单，等装机。',
+      },
+      {
+        id: 'L-1004',
+        name: 'Coco',
+        company: '拾光设计',
+        phone: '13500001122',
+        status: '已关闭',
+        channel: '抖音',
+        owner: '王五',
+        updatedAt: '2026-03-25 11:30',
+        note: '预算不符，暂不需要。',
+      },
+      {
+        id: 'L-1005',
+        name: '小陈',
+        company: '极客小屋',
+        phone: '13700006666',
+        status: '新线索',
+        channel: '小红书',
+        owner: '王五',
+        updatedAt: '2026-03-31 16:22',
+        note: '问白色海景房方案。',
+      },
+    ];
+
+    // 生成随机头像
+    const handleRandomAvator = () => {
+      const num = Math.ceil((Math.random() * 10) % 9);
+      return `https://chs.newrank.cn/bridge/wechat/initHeader/initHeader${num}.png`;
+    };
+
+    // 状态 -> tag class
+    function getStatusClass(status) {
+      if (status === '新线索') return 'tag-status-new';
+      if (status === '跟进中') return 'tag-status-follow';
+      if (status === '已成交') return 'tag-status-done';
+      if (status === '已关闭') return 'tag-status-closed';
+      return '';
+    }
+
+    // 全局状态
+    let leads = mockLeads.map((item) => ({
+      ...item,
+      avatar: handleRandomAvator(),
+    }));
+    let filteredLeads = [...leads];
+
+    const listContainer = document.getElementById('listContainer');
+    const countText = document.getElementById('countText');
+
+    const statusFilter = document.getElementById('statusFilter');
+    const channelFilter = document.getElementById('channelFilter');
+    const ownerFilter = document.getElementById('ownerFilter');
+    const keywordInput = document.getElementById('keywordInput');
+    const searchBtn = document.getElementById('searchBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const modalMask = document.getElementById('modalMask');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const modalFooter = document.getElementById('modalFooter');
+    const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+    function applyFilter() {
+      const status = statusFilter.value;
+      const channel = channelFilter.value;
+      const owner = ownerFilter.value;
+      const keyword = keywordInput.value.trim().toLowerCase();
+
+      filteredLeads = leads.filter((item) => {
+        if (status !== '全部' && item.status !== status) return false;
+        if (channel !== '全部' && item.channel !== channel) return false;
+        if (owner !== '全部' && item.owner !== owner) return false;
+
+        if (keyword) {
+          const text = `${item.name}${item.company}${item.phone}`.toLowerCase();
+          if (!text.includes(keyword)) return false;
+        }
+
+        return true;
+      });
+
+      renderList();
+    }
+
+    function renderList() {
+      listContainer.innerHTML = '';
+
+      countText.textContent = `共 ${filteredLeads.length} 条`;
+
+      if (filteredLeads.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = '暂无数据，请调整筛选条件或关键词。';
+        listContainer.appendChild(empty);
+        return;
+      }
+
+      filteredLeads.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        // 线索主信息
+        const main = document.createElement('div');
+        main.className = 'lead-main';
+        main.innerHTML = `
+          <div class="avatar">
+            <img src="${item.avatar}" alt="${item.name}" />
+          </div>
+          <div class="lead-text">
+            <div class="lead-name">${item.name}</div>
+            <div class="lead-company">${item.company}</div>
+          </div>
+        `;
+
+        // 状态 / 渠道
+        const meta1 = document.createElement('div');
+        meta1.className = 'lead-meta';
+        meta1.innerHTML = `
+          <span class="tag ${getStatusClass(item.status)}">${item.status}</span>
+          <span class="tag">${item.channel}</span>
+        `;
+
+        // 负责人
+        const meta2 = document.createElement('div');
+        meta2.className = 'lead-meta';
+        meta2.innerHTML = `
+          <span class="tag">${item.owner}</span>
+          <div class="note">${item.note}</div>
+        `;
+
+        // 手机
+        const phone = document.createElement('div');
+        phone.textContent = item.phone;
+
+        // 更新时间
+        const updated = document.createElement('div');
+        updated.textContent = item.updatedAt;
+
+        // 操作
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const viewBtn = document.createElement('button');
+        viewBtn.className = 'btn btn-ghost';
+        viewBtn.textContent = '查看';
+        viewBtn.onclick = () => openViewModal(item.id);
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'btn btn-primary';
+        editBtn.textContent = '编辑';
+        editBtn.onclick = () => openEditModal(item.id);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn btn-warning';
+        deleteBtn.textContent = '删除';
+        deleteBtn.onclick = () => openDeleteModal(item.id);
+
+        actions.appendChild(viewBtn);
+        actions.appendChild(editBtn);
+        actions.appendChild(deleteBtn);
+
+        row.appendChild(main);
+        row.appendChild(meta1);
+        row.appendChild(meta2);
+        row.appendChild(phone);
+        row.appendChild(updated);
+        row.appendChild(actions);
+
+        listContainer.appendChild(row);
+      });
+    }
+
+    // Modal 控制
+    function openModal(title) {
+      modalTitle.textContent = title;
+      modalBody.innerHTML = '';
+      modalFooter.innerHTML = '';
+      modalMask.classList.add('show');
+    }
+
+    function closeModal() {
+      modalMask.classList.remove('show');
+    }
+
+    modalMask.addEventListener('click', (e) => {
+      if (e.target === modalMask) {
+        closeModal();
+      }
+    });
+
+    modalCloseBtn.addEventListener('click', closeModal);
+
+    // 查看
+    function openViewModal(id) {
+      const lead = leads.find((l) => l.id === id);
+      if (!lead) return;
+
+      openModal('查看线索');
+
+      modalBody.innerHTML = `
+        <div class="detail-row">
+          <div class="detail-label">姓名</div>
+          <div class="detail-value">${lead.name}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">公司</div>
+          <div class="detail-value">${lead.company}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">手机</div>
+          <div class="detail-value">${lead.phone}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">状态</div>
+          <div class="detail-value">${lead.status}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">渠道</div>
+          <div class="detail-value">${lead.channel}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">负责人</div>
+          <div class="detail-value">${lead.owner}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">更新时间</div>
+          <div class="detail-value">${lead.updatedAt}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">备注</div>
+          <div class="detail-value">${lead.note || '-'}</div>
+        </div>
+      `;
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'btn';
+      cancelBtn.textContent = '关闭';
+      cancelBtn.onclick = closeModal;
+
+      modalFooter.appendChild(cancelBtn);
+    }
+
+    // 编辑
+    function openEditModal(id) {
+      const lead = leads.find((l) => l.id === id);
+      if (!lead) return;
+
+      openModal('编辑备注');
+
+      const textarea = document.createElement('textarea');
+      textarea.className = 'textarea';
+      textarea.value = lead.note || '';
+
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = `
+        <div class="detail-row">
+          <div class="detail-label">姓名</div>
+          <div class="detail-value">${lead.name}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">公司</div>
+          <div class="detail-value">${lead.company}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">备注</div>
+          <div class="detail-value"></div>
+        </div>
+      `;
+      wrapper.querySelector('.detail-value:last-child')?.appendChild(textarea);
+      modalBody.appendChild(wrapper);
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'btn';
+      cancelBtn.textContent = '取消';
+      cancelBtn.onclick = closeModal;
+
+      const saveBtn = document.createElement('button');
+      saveBtn.className = 'btn btn-primary';
+      saveBtn.textContent = '保存';
+      saveBtn.onclick = () => {
+        const newNote = textarea.value.trim();
+        leads = leads.map((l) =>
+          l.id === id ? { ...l, note: newNote } : l
+        );
+        applyFilter(); // 重新渲染列表
+        closeModal();
+      };
+
+      modalFooter.appendChild(cancelBtn);
+      modalFooter.appendChild(saveBtn);
+    }
+
+    // 删除
+    function openDeleteModal(id) {
+      const lead = leads.find((l) => l.id === id);
+      if (!lead) return;
+
+      openModal('删除线索');
+
+      modalBody.innerHTML = `
+        <div class="confirm-text">
+          确认要删除线索 <span class="confirm-strong">${lead.name}</span> 吗？删除后将无法恢复。
+        </div>
+      `;
+
+      const cancelBtn = document.createElement('button');
+      cancelBtn.className = 'btn';
+      cancelBtn.textContent = '取消';
+      cancelBtn.onclick = closeModal;
+
+      const confirmBtn = document.createElement('button');
+      confirmBtn.className = 'btn btn-warning';
+      confirmBtn.textContent = '确认删除';
+      confirmBtn.onclick = () => {
+        leads = leads.filter((l) => l.id !== id);
+        applyFilter();
+        closeModal();
+      };
+
+      modalFooter.appendChild(cancelBtn);
+      modalFooter.appendChild(confirmBtn);
+    }
+
+    // 事件绑定
+    statusFilter.addEventListener('change', applyFilter);
+    channelFilter.addEventListener('change', applyFilter);
+    ownerFilter.addEventListener('change', applyFilter);
+
+    // 输入时实时筛选
+    keywordInput.addEventListener('input', () => {
+      applyFilter();
+    });
+
+    // 点击搜索按钮也触发一次（方便习惯点击的人）
+    searchBtn.addEventListener('click', applyFilter);
+
+    // 重置
+    resetBtn.addEventListener('click', () => {
+      statusFilter.value = '全部';
+      channelFilter.value = '全部';
+      ownerFilter.value = '全部';
+      keywordInput.value = '';
+      applyFilter();
+    });
+
+    // 初始化
+    applyFilter();
+  </script>
+</body>
+</html>
